@@ -1,79 +1,791 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f5f6fb"><title>Ledger — Personal Finance</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f6fb">
+<title>Ledger</title>
 <style>
 :root{--bg:#f5f6fb;--ink:#20243a;--muted:#858ba1;--purple:#625cce;--line:#eceef5;--green:#1ba77a;--red:#e36b75}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:90px}
-button,input,select{font:inherit}button{cursor:pointer}.top{max-width:760px;margin:auto;padding:24px 20px 12px;display:flex;justify-content:space-between;align-items:center}.brand{font-size:23px;font-weight:850}.eyebrow{font-size:11px;letter-spacing:1.6px;color:#898da1;font-weight:800}.wrap{max-width:760px;margin:auto}.muted{color:var(--muted)}.small{font-size:12px}.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:17px;margin:12px 16px;box-shadow:0 5px 18px #262d5009}.hero{margin:8px 16px 14px;padding:22px;border-radius:24px;color:white;background:linear-gradient(135deg,#5654d9,#8178f2 68%,#a79afa);box-shadow:0 12px 28px #7771df3d}.amount{font-size:32px;font-weight:800;letter-spacing:-1px;margin:7px 0 18px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 16px}.stat{background:white;border:1px solid var(--line);border-radius:17px;padding:15px}.stat b{display:block;font-size:18px;margin-top:8px}.section{display:flex;align-items:center;justify-content:space-between;margin:23px 20px 10px;font-weight:750;font-size:15px}.pill{border-radius:30px;padding:7px 11px;background:#f0efff;color:var(--purple);font-size:11px;font-weight:700}.entry{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f0f1f6}.entry:last-child{border:0}.ico{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-size:18px;flex-shrink:0}.desc{flex:1;min-width:0}.desc strong{display:block;font-size:13px}.desc span{font-size:11px;color:#9297a8}.money{font-weight:750;font-size:13px;white-space:nowrap}.positive{color:var(--green)}.negative{color:var(--red)}.bar{height:8px;background:#f0f1f7;border-radius:9px;overflow:hidden;margin-top:9px}.bar i{height:100%;display:block;border-radius:9px}.nav{position:fixed;z-index:50;bottom:0;left:0;right:0;background:#fffffff2;backdrop-filter:blur(16px);border-top:1px solid #e9eaf1;display:flex;justify-content:center;padding:9px 5px calc(9px + env(safe-area-inset-bottom))}.navinner{width:min(760px,100%);display:flex;justify-content:space-around}.nav button{border:0;background:transparent;color:#9a9eb0;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:54px}.nav button span:first-child{font-size:20px}.nav button.active{color:var(--purple);font-weight:800}.page{display:none}.page.active{display:block}.action{border:0;border-radius:13px;padding:12px 15px;font-weight:700;background:var(--purple);color:white}.soft{background:#f0efff;color:var(--purple)}.field{width:100%;padding:13px;border:1px solid #e6e8f0;border-radius:12px;background:#fafbfe;color:#252941;margin:6px 0 13px;outline:none}label{font-size:12px;font-weight:700;color:#646a80}.seg{display:flex;gap:6px;background:#f1f2f8;padding:5px;border-radius:13px;margin:10px 0 16px}.seg button{flex:1;border:0;background:transparent;padding:10px 3px;border-radius:10px;color:#777c91;font-size:12px;font-weight:700}.seg button.active{background:white;color:var(--purple);box-shadow:0 2px 7px #25294112}.empty{text-align:center;color:#999db0;padding:25px 10px;font-size:13px}.account{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid #f0f1f6}.account:last-child{border:0}.modal{position:fixed;z-index:80;inset:0;background:#17192b80;display:none;align-items:flex-end;justify-content:center}.modal.show{display:flex}.sheet{background:white;border-radius:24px 24px 0 0;width:100%;max-width:520px;padding:22px 20px calc(24px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}.sheet h3{margin:0 0 18px;font-size:19px}.close{float:right;border:0;background:#f0f1f6;border-radius:50%;width:30px;height:30px}.month{border:0;background:transparent;font-weight:700;color:#555b70}.hide{display:none!important}
-</style></head><body>
-<header class="top"><div><div class="eyebrow">PERSONAL FINANCE</div><div class="brand">Ledger<span style="color:#7069dc">.</span></div></div><button id="addTop" class="action" style="border-radius:50%;width:43px;height:43px;padding:0;font-size:24px">＋</button></header>
+*{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(150px + env(safe-area-inset-bottom));font-size:15px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+input,select,textarea{font-size:16px;max-width:100%;min-width:0}
+.wrap{max-width:760px;margin:0 auto}
+.top{padding:22px 20px 8px}
+.eyebrow{font-size:11px;letter-spacing:1.6px;color:#898da1;font-weight:800}
+.brand{font-size:23px;font-weight:850}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 16px;box-shadow:0 5px 18px #262d5009}
+.hero{margin:10px 16px 14px;padding:22px;border-radius:24px;color:#fff;background:linear-gradient(135deg,#5654d9,#8178f2 68%,#a79afa);box-shadow:0 12px 28px #7771df3d}
+.amount{font-size:30px;font-weight:800;letter-spacing:-1px;margin:6px 0 16px;word-break:break-all}
+.row2{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #ffffff45;padding-top:12px}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:22px 20px 8px;font-weight:750;font-size:15px}
+.page{display:none}.page.active{display:block}
+.action{border:0;border-radius:13px;padding:11px 15px;font-weight:700;background:var(--purple);color:#fff;min-height:42px}
+.soft{background:#f0efff;color:var(--purple)}
+.danger{background:#fff0f1;color:#d34d5c}
+.ghost{border:0;background:transparent;color:var(--purple);font-weight:700;padding:6px 4px}
+.field{width:100%;padding:12px;border:1px solid #e6e8f0;border-radius:12px;background:#fafbfe;margin:5px 0 12px;outline:none}
+label{font-size:12px;font-weight:700;color:#646a80;display:block}
+.seg{display:flex;gap:5px;background:#f1f2f8;padding:4px;border-radius:13px;margin:8px 0 14px;flex-wrap:wrap}
+.seg button{flex:1 1 30%;border:0;background:transparent;padding:9px 4px;border-radius:10px;color:#777c91;font-size:12px;font-weight:700;min-height:38px}
+.seg button.active{background:#fff;color:var(--purple);box-shadow:0 2px 7px #25294112}
+.entry{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #f0f1f6}
+.entry:last-child{border-bottom:0}
+.ico{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;font-size:17px;flex-shrink:0;background:#f0efff}
+.desc{flex:1;min-width:0}
+.desc strong{display:block;font-size:14px;overflow-wrap:anywhere}
+.desc span{font-size:12px;color:#9297a8;overflow-wrap:anywhere}
+.money{font-weight:750;font-size:14px;white-space:nowrap}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.acc{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #f0f1f6}
+.acc:last-child{border-bottom:0}
+.acc>div:first-child{min-width:0}
+.bar{height:8px;background:#f0f1f7;border-radius:9px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;border-radius:9px;background:#7770df}
+.bar i.warn{background:#f0bd67}.bar i.over{background:var(--red)}
+.empty{text-align:center;color:#999db0;padding:22px 10px;font-size:13px}
+.note{font-size:12px;color:#8a6d1f;background:#fdf6e3;border-radius:10px;padding:9px 11px;margin:6px 0}
+.fab{position:fixed;z-index:60;right:18px;bottom:calc(86px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;background:var(--purple);color:#fff;font-size:30px;box-shadow:0 10px 24px #625cce55}
+.nav{position:fixed;z-index:50;bottom:0;left:0;right:0;background:#fffffff5;backdrop-filter:blur(14px);border-top:1px solid #e9eaf1;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+.navinner{max-width:760px;margin:0 auto;display:flex;justify-content:space-around}
+.nav button{border:0;background:transparent;color:#9a9eb0;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:52px;min-height:44px}
+.nav button span:first-child{font-size:19px}
+.nav button.active{color:var(--purple);font-weight:800}
+.modal{position:fixed;z-index:80;inset:0;background:#17192b80;display:none;align-items:flex-end;justify-content:center}
+.modal.show{display:flex}
+.sheet{background:#fff;border-radius:24px 24px 0 0;width:100%;max-width:520px;padding:20px 20px calc(24px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.sheet h3{margin:0 0 14px;font-size:19px}
+.close{float:right;border:0;background:#f0f1f6;border-radius:50%;width:32px;height:32px;font-size:16px}
+.hide{display:none!important}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:120;background:#20243a;color:#fff;padding:11px 16px;border-radius:12px;font-size:13px;max-width:90%;display:none}
+.toast.show{display:block}
+.bank{font-size:12px;color:#646a80;margin:-4px 0 12px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.two>div{min-width:0}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;min-height:46px;text-align:left}
+.sheet{overflow-x:hidden}
+.picker{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.pk{width:40px;height:40px;border-radius:12px;border:2px solid transparent;background:#f1f2f8;font-size:20px;padding:0}
+.pk.on{border-color:var(--purple)}
+.sw{border-radius:50%}
+</style>
+</head>
+<body>
+<header class="top wrap"><div class="eyebrow">PERSONAL FINANCE</div><div class="brand">Ledger<span style="color:#7069dc">.</span></div></header>
 <main class="wrap">
-<section class="page active" id="page-home">
-<div style="padding:3px 20px 8px;display:flex;justify-content:space-between;align-items:center"><span class="muted small">Your overview</span><input id="month" type="month" class="month"></div>
-<div class="hero"><div class="small" style="opacity:.85;font-weight:600">TOTAL BALANCE</div><div class="amount" id="totalBalance">₩0</div><div style="display:flex;justify-content:space-between;border-top:1px solid #ffffff45;padding-top:13px"><div><div class="small">Income</div><b id="heroIncome">₩0</b></div><div><div class="small">Expenses</div><b id="heroExpense">₩0</b></div><div><div class="small">Net</div><b id="heroNet">₩0</b></div></div></div>
-<div class="stats"><div class="stat"><span class="muted small">↗ Money in</span><b class="positive" id="incomeStat">₩0</b><span class="muted small">This month</span></div><div class="stat"><span class="muted small">↘ Money out</span><b class="negative" id="expenseStat">₩0</b><span class="muted small">This month</span></div></div>
-<div class="section"><span>Spending by category</span><button class="month" data-go="budgets">See all →</button></div><div class="card" id="categoryPreview"></div>
-<div class="section"><span>Recent transactions</span><button class="month" data-go="transactions">View all →</button></div><div class="card" id="recentPreview"></div>
-<div class="section"><span>Bank accounts</span><button class="month" data-go="accounts">Manage →</button></div><div class="card" id="accountPreview"></div></section>
-<section class="page" id="page-transactions"><div class="section" style="margin-top:12px"><span style="font-size:21px">Transactions</span><button class="action" id="addTransaction">＋ Add</button></div><div class="card"><input id="search" class="field" placeholder="⌕  Search transactions..." style="margin:0"><div class="seg" id="filterSeg"><button class="active" data-filter="all">All</button><button data-filter="expense">Expense</button><button data-filter="income">Income</button><button data-filter="transfer">Transfer</button></div><div id="transactionList"></div></div></section>
-<section class="page" id="page-budgets"><div class="section" style="margin-top:12px"><span style="font-size:21px">Budgets</span><button class="action" id="editBudget">Set limits</button></div><div class="hero"><div class="small">MONTHLY BUDGET</div><div class="amount" id="budgetTotal">₩0</div><div class="small" id="budgetCaption">Set your monthly spending limit</div></div><div class="section">Category limits</div><div class="card" id="budgetList"></div></section>
-<section class="page" id="page-accounts"><div class="section" style="margin-top:12px"><span style="font-size:21px">Bank accounts</span><button class="action" id="addAccount">＋ Add</button></div><div class="hero"><div class="small">TOTAL ACROSS ACCOUNTS</div><div class="amount" id="accountTotal">₩0</div><div class="small">Available balance</div></div><div class="card" id="accountList"></div></section>
-<section class="page" id="page-savings"><div class="section" style="margin-top:12px"><span style="font-size:21px">Savings</span><button class="action" id="addGoal">＋ Goal</button></div><div class="hero"><div class="small">SAVINGS GOALS</div><div class="amount" id="savedTotal">₩0</div><div class="small">Total saved towards your goals</div></div><div class="card" id="goalList"></div></section>
-<section class="page" id="page-reports"><div class="section" style="margin-top:12px"><span style="font-size:21px">Reports</span></div><div class="stats"><div class="stat"><span class="muted small">Average expense</span><b id="avgExpense">₩0</b></div><div class="stat"><span class="muted small">Transactions</span><b id="countEntries">0</b></div></div><div class="section">Monthly breakdown</div><div class="card" id="reportBreakdown"></div><div class="section">Data management</div><div class="card"><button class="action soft" id="exportData" style="width:100%;margin-bottom:9px">Export backup (JSON)</button><button class="action soft" id="exportCsv" style="width:100%;margin-bottom:9px">Download transactions (CSV)</button><label class="action soft" style="display:block;text-align:center">Import backup<input type="file" id="importData" accept=".json,application/json" style="display:none"></label></div></section>
-<section class="page" id="page-settings"><div class="section" style="margin-top:12px"><span style="font-size:21px">Settings</span></div><div class="card"><b>Your ledger</b><p class="muted small">Currency: KRW (₩)</p><p class="muted small">Your data is saved in this browser on this device. Export a backup regularly.</p><button id="clearData" class="action" style="background:#fff0f1;color:#d34d5c;width:100%">Clear all data</button></div></section>
+
+<section class="page active" id="p-home">
+  <div class="hero">
+    <div class="small" style="opacity:.85;font-weight:600">SPENDABLE BALANCE</div>
+    <div class="amount" id="hTotal">₩0</div>
+    <div class="small" style="opacity:.85">Excludes money held in savings</div>
+    <div class="row2"><div><div class="small">Savings</div><b id="hSaved">₩0</b></div><div><div class="small">Income</div><b id="hIn">₩0</b></div><div><div class="small">Expenses</div><b id="hOut">₩0</b></div></div>
+  </div>
+  <div class="sec"><span>Accounts</span><button class="ghost" data-go="accounts">Manage →</button></div>
+  <div class="card" id="hAccounts"></div>
+  <div class="sec"><span>Recent</span><button class="ghost" data-go="activity">View all →</button></div>
+  <div class="card" id="hRecent"></div>
+</section>
+
+<section class="page" id="p-activity">
+  <div class="sec" style="margin-top:12px"><span style="font-size:21px">Activity</span></div>
+  <div class="card">
+    <input id="q" class="field" placeholder="Search description, category, bank, amount…" aria-label="Search">
+    <div class="two">
+      <div><label for="fFrom">From</label><input id="fFrom" class="field" type="date" aria-label="From date"></div>
+      <div><label for="fTo">To</label><input id="fTo" class="field" type="date" aria-label="To date"></div>
+    </div>
+    <div class="two">
+      <div><label for="fType">Type</label><select id="fType" class="field" aria-label="Type"><option value="">All types</option><option value="expense">Expenses</option><option value="income">Income</option><option value="transfer">Transfers</option><option value="deposit">Savings deposits</option><option value="withdraw">Savings withdrawals</option></select></div>
+      <div><label for="fSort">Sort</label><select id="fSort" class="field" aria-label="Sort"><option value="new">Newest</option><option value="old">Oldest</option><option value="high">Highest amount</option><option value="low">Lowest amount</option></select></div>
+    </div>
+    <div class="muted small" id="fCount"></div>
+    <div id="list"></div>
+  </div>
+</section>
+
+<section class="page" id="p-budget">
+  <div class="sec" style="margin-top:12px"><span style="font-size:21px">Budget</span><span style="display:flex;gap:8px"><button class="action soft" id="catManage">Categories</button><button class="action" id="bEdit">Set limits</button></span></div>
+  <div class="hero"><div class="small">MONTHLY BUDGET</div><div class="amount" id="bTotal">₩0</div><div class="small" id="bCap"></div></div>
+  <div class="card" id="bList"></div>
+</section>
+
+<section class="page" id="p-accounts">
+  <div class="sec" style="margin-top:12px"><span style="font-size:21px">Accounts</span><button class="action" id="aAdd">＋ Add</button></div>
+  <div class="card" id="aList"></div>
+</section>
+
+<section class="page" id="p-savings">
+  <div class="sec" style="margin-top:12px"><span style="font-size:21px">Savings</span><button class="action" id="gAdd">＋ Goal</button></div>
+  <div class="hero"><div class="small">TOTAL SAVED</div><div class="amount" id="gTotal">₩0</div><div class="small">Held under your bank accounts</div></div>
+  <div class="card" id="gList"></div>
+</section>
+
+<section class="page" id="p-reports">
+  <div class="sec" style="margin-top:12px"><span style="font-size:21px">Reports</span></div>
+  <div class="card" id="rSummary"></div>
+  <div class="sec">Data</div>
+  <div class="card">
+    <button class="action soft" id="exJson" style="width:100%;margin-bottom:9px">Export backup (JSON)</button>
+    <button class="action soft" id="exCsv" style="width:100%;margin-bottom:9px">Export transactions (CSV)</button>
+    <label class="action soft" style="display:block;text-align:center;cursor:pointer">Import backup (JSON)<input type="file" id="imp" accept=".json,application/json" hidden></label>
+    <p class="muted small">Data is kept in this browser. Export a backup regularly.</p>
+    <button class="action danger" id="clearAll" style="width:100%">Clear all data</button>
+  </div>
+</section>
+
 </main>
-<nav class="nav"><div class="navinner" id="bottomNav"><button class="active" data-page="home"><span>⌂</span><span>Home</span></button><button data-page="transactions"><span>⇄</span><span>Activity</span></button><button data-page="budgets"><span>◷</span><span>Budget</span></button><button data-page="accounts"><span>▣</span><span>Accounts</span></button><button data-page="reports"><span>▥</span><span>Reports</span></button></div></nav>
-<div class="modal" id="entryModal"><div class="sheet"><button class="close" data-close="entryModal">×</button><h3>Add transaction</h3><div class="seg" id="typeSeg"><button class="active" data-type="expense">Money out</button><button data-type="income">Money in</button><button data-type="transfer">Transfer</button></div><form id="entryForm"><label>Amount (₩)</label><input class="field" id="amount" type="number" min="1" required placeholder="0"><label>Category</label><select class="field" id="category"></select><label>Account</label><select class="field" id="bank"></select><div id="transferFields" class="hide"><label>To account</label><select class="field" id="toBank"></select></div><label>Date</label><input class="field" id="date" type="date" required><label>Description</label><input class="field" id="description" placeholder="What was this for?"><button class="action" style="width:100%">Save transaction</button></form></div></div>
-<div class="modal" id="budgetModal"><div class="sheet"><button class="close" data-close="budgetModal">×</button><h3>Monthly budget limits</h3><label>Total monthly budget (₩)</label><input class="field" id="budgetInput" type="number" min="0"><div id="budgetInputs"></div><button class="action" id="saveBudget" style="width:100%">Save budget</button></div></div>
-<div class="modal" id="accountModal"><div class="sheet"><button class="close" data-close="accountModal">×</button><h3>Add bank account</h3><label>Account name</label><input class="field" id="newAccountName" placeholder="e.g. Toss"><label>Opening balance (₩)</label><input class="field" id="newAccountBalance" type="number" placeholder="0"><button class="action" id="saveAccount" style="width:100%">Add account</button></div></div>
-<div class="modal" id="goalModal"><div class="sheet"><button class="close" data-close="goalModal">×</button><h3>Create savings goal</h3><label>Goal name</label><input class="field" id="goalName" placeholder="e.g. Emergency fund"><label>Target amount (₩)</label><input class="field" id="goalTarget" type="number"><label>Already saved (₩)</label><input class="field" id="goalSaved" type="number"><button class="action" id="saveGoal" style="width:100%">Save goal</button></div></div>
+
+<button class="fab" id="fab" aria-label="Add transaction">＋</button>
+<nav class="nav"><div class="navinner" id="nav">
+  <button class="active" data-page="home"><span>⌂</span><span>Home</span></button>
+  <button data-page="activity"><span>⇄</span><span>Activity</span></button>
+  <button data-page="savings"><span>◎</span><span>Savings</span></button>
+  <button data-page="accounts"><span>▣</span><span>Accounts</span></button>
+  <button data-page="budget"><span>◷</span><span>Budget</span></button>
+  <button data-page="reports"><span>▥</span><span>Reports</span></button>
+</div></nav>
+
+<!-- Transaction modal -->
+<div class="modal" id="mTx"><div class="sheet" role="dialog" aria-labelledby="txTitle">
+  <button class="close" data-close="mTx" aria-label="Close">×</button>
+  <h3 id="txTitle">Add transaction</h3>
+  <div class="seg" id="txType">
+    <button data-t="expense" class="active">Expense</button>
+    <button data-t="income">Income</button>
+    <button data-t="transfer">Transfer</button>
+    <button data-t="deposit">To savings</button>
+    <button data-t="withdraw">From savings</button>
+  </div>
+  <label for="txAmt">Amount (₩)</label>
+  <input id="txAmt" class="field" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+  <div class="two">
+    <div><label for="txDate">Date</label><input id="txDate" class="field" type="date"></div>
+    <div><label for="txTime">Time</label><input id="txTime" class="field" type="time"></div>
+  </div>
+  <div id="fCat"><label for="txCat">Category</label><select id="txCat" class="field"></select><button class="ghost" id="txCatEdit" type="button" style="margin:-8px 0 8px">Edit categories</button></div>
+  <div id="fAcc"><label for="txAcc">Account</label><select id="txAcc" class="field"></select></div>
+  <div id="fFromAcc" class="hide"><label for="txFrom">From account</label><select id="txFrom" class="field"></select></div>
+  <div id="fToAcc" class="hide"><label for="txTo">To account</label><select id="txTo" class="field"></select></div>
+  <div id="fGoal" class="hide"><label for="txGoal">Savings goal</label><select id="txGoal" class="field"></select><div class="bank" id="goalHint"></div></div>
+  <label for="txDesc">Description</label>
+  <input id="txDesc" class="field" placeholder="What was this for?">
+  <label for="txNotes">Notes (optional)</label>
+  <textarea id="txNotes" class="field" rows="2"></textarea>
+  <p class="neg small" id="txErr" role="alert" style="min-height:16px"></p>
+  <button class="action" id="txSave" style="width:100%">Save transaction</button>
+  <button class="ghost hide" id="txDelete" style="width:100%;margin-top:8px;color:#d34d5c">Delete transaction</button>
+</div></div>
+
+<!-- Account modal -->
+<div class="modal" id="mAcc"><div class="sheet">
+  <button class="close" data-close="mAcc" aria-label="Close">×</button>
+  <h3 id="accTitle">Add account</h3>
+  <label for="accName">Account name</label><input id="accName" class="field" placeholder="e.g. Toss">
+  <label for="accOpen">Opening balance (₩, may be negative)</label><input id="accOpen" class="field" type="text" inputmode="numeric" placeholder="0">
+  <p class="muted small" id="accNote"></p>
+  <p class="neg small" id="accErr" role="alert"></p>
+  <button class="action" id="accSave" style="width:100%">Save</button>
+  <button class="ghost hide" id="accDelete" style="width:100%;margin-top:8px;color:#d34d5c">Delete account</button>
+  <div id="accDelBox" class="hide" style="margin-top:10px;padding:12px;border-radius:12px;background:#fff0f1">
+    <label for="accTarget">Move everything from this account into</label>
+    <select id="accTarget" class="field"></select>
+    <button class="action" id="accDelConfirm" style="width:100%;background:#d34d5c">Delete and move</button>
+  </div>
+</div></div>
+
+<!-- Goal modal -->
+<div class="modal" id="mGoal"><div class="sheet">
+  <button class="close" data-close="mGoal" aria-label="Close">×</button>
+  <h3 id="goalTitle">New savings goal</h3>
+  <label for="gName">Goal name</label><input id="gName" class="field" placeholder="e.g. Emergency fund">
+  <label for="gTarget">Target (₩)</label><input id="gTarget" class="field" type="text" inputmode="numeric" placeholder="0">
+  <label for="gBank">Held under bank</label><select id="gBank" class="field"></select>
+  <p class="muted small">Deposits come from this bank, and its money stays counted as this bank's savings, not spendable balance.</p>
+  <p class="neg small" id="goalErr" role="alert"></p>
+  <button class="action" id="goalSave" style="width:100%">Save goal</button>
+  <button class="ghost hide" id="goalDelete" style="width:100%;margin-top:8px;color:#d34d5c">Delete goal</button>
+</div></div>
+
+<!-- Move-bank modal -->
+<div class="modal" id="mMove"><div class="sheet">
+  <button class="close" data-close="mMove" aria-label="Close">×</button>
+  <h3>Move savings to another bank</h3>
+  <p class="muted small" id="moveInfo"></p>
+  <label for="moveTo">Move to</label><select id="moveTo" class="field"></select>
+  <p class="neg small" id="moveErr" role="alert"></p>
+  <button class="action" id="moveSave" style="width:100%">Move</button>
+</div></div>
+
+<!-- Category manager -->
+<div class="modal" id="mCat"><div class="sheet">
+  <button class="close" data-close="mCat" aria-label="Close">×</button>
+  <h3>Categories</h3>
+  <div class="seg" id="catKind"><button data-k="expense" class="active">Expense</button><button data-k="income">Income</button></div>
+  <div id="catList"></div>
+  <h3 id="cFormTitle" style="margin-top:16px;font-size:16px">Add category</h3>
+  <label for="cName">Name</label><input id="cName" class="field" maxlength="40" placeholder="e.g. Coffee">
+  <label>Icon</label><div id="cIcons" class="picker"></div>
+  <label>Colour</label><div id="cColors" class="picker"></div>
+  <p class="neg small" id="cErr" role="alert"></p>
+  <button class="action" id="cSave" style="width:100%">Add category</button>
+  <button class="ghost hide" id="cCancel" style="width:100%;margin-top:6px">Cancel edit</button>
+  <div id="cDelBox" class="hide" style="margin-top:12px;padding:12px;border-radius:12px;background:#fff0f1">
+    <p class="small" id="cDelInfo" style="margin:0 0 6px"></p>
+    <label for="cTarget">Move those transactions to</label><select id="cTarget" class="field"></select>
+    <button class="action" id="cDelConfirm" style="width:100%;background:#d34d5c">Move and delete category</button>
+  </div>
+</div></div>
+
+<!-- Budget modal -->
+<div class="modal" id="mBud"><div class="sheet">
+  <button class="close" data-close="mBud" aria-label="Close">×</button>
+  <h3>Budget limits</h3>
+  <label for="bIn">Total monthly budget (₩)</label><input id="bIn" class="field" type="text" inputmode="numeric">
+  <div id="bInputs"></div>
+  <button class="action" id="bSave" style="width:100%">Save</button>
+</div></div>
+
+<div class="toast" id="toast" role="status"></div>
+
 <script>
 (()=>{
-const $=id=>document.getElementById(id),won=n=>'₩'+Math.round(Number(n)||0).toLocaleString('en-US');
-const cats=['Foods & Drinks','Transportation','Shopping','Subscriptions','Bills','Rent','Health','Miscellaneous','Savings','Lent','Shared','Nepal','Emergency','Income','Transfer'];
-const icons={'Foods & Drinks':'🍜','Transportation':'🚇','Shopping':'🛍️','Subscriptions':'📱','Bills':'💡','Rent':'🏠','Health':'💊','Miscellaneous':'📦','Savings':'💎','Lent':'🤝','Shared':'👥','Nepal':'🇳🇵','Emergency':'🛟','Income':'💰','Transfer':'↔️'},palette=['#fce8ed','#e6efff','#fdf0d9','#e8e5ff','#e2f5ee','#fcebdc','#e9eafa'];
-let S={entries:[],accounts:['Toss','Shinhan','Kookmin','Kakaopay','Payco','Jeonbuk','Cash'].map(name=>({name,opening:0})),bud:{total:0,cats:{}},goals:[]},type='expense',filter='all';
-try{let old=JSON.parse(localStorage.getItem('ledger-browser-v1'));if(old&&Array.isArray(old.entries))S={...S,...old}}catch(e){}
-const save=()=>{try{localStorage.setItem('ledger-browser-v1',JSON.stringify(S))}catch(e){alert('Browser storage is unavailable. Export a backup to keep your data.')}};
-const month=()=> $('month').value||new Date().toISOString().slice(0,7),inMonth=e=>(e.date||'').slice(0,7)===month();
-const ex=()=>S.entries.filter(e=>e.type==='expense'&&inMonth(e)).reduce((s,e)=>s+e.amount,0),inc=()=>S.entries.filter(e=>e.type==='income'&&inMonth(e)).reduce((s,e)=>s+e.amount,0);
-const balance=()=>S.accounts.reduce((sum,a)=>sum+accountBalance(a),0),accountBalance=a=>a.opening+S.entries.reduce((v,e)=>v+(e.bank===a.name?(e.type==='income'?e.amount:-e.amount):0)+(e.type==='transfer'&&e.toBank===a.name?e.amount:0),0);
+'use strict';
+const KEY='ledger-browser-v1', UN='Unassigned';
+const BANKS=['Toss','Shinhan','Kookmin','Kakaopay','Payco','Jeonbuk','Cash'];
+const DEF_EXP=['Foods & Drinks','Transportation','Shopping','Subscriptions','Bills','Rent','Health','Miscellaneous','Shared','Nepal','Emergency','Lent'];
+const DEF_INC=['Income'];
+const PALETTE=['#8177e9','#ed9aab','#67c9a5','#f0bd67','#6da9e9','#e58f65','#9aa3b5','#b78be0'];
+const ICONS=['🍜','🚇','🛍️','📱','💡','🏠','💊','📦','👥','🛟','🤝','💰','🎓','✈️','🎁','🐶','🎮','☕','🏋️','👕','🚗','📚','💼','💳'];
+const ICON={'Foods & Drinks':'🍜','Transportation':'🚇','Shopping':'🛍️','Subscriptions':'📱','Bills':'💡','Rent':'🏠','Health':'💊','Miscellaneous':'📦','Shared':'👥','Nepal':'🇳🇵','Emergency':'🛟','Lent':'🤝','Income':'💰','Transfer':'↔️','deposit':'💎','withdraw':'🏦'};
+const TYPE_LABEL={expense:'Expense',income:'Income',transfer:'Transfer',deposit:'To savings',withdraw:'From savings',assign:'Savings moved'};
+
+const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function fill(){['bank','toBank'].forEach(id=>$(id).innerHTML=S.accounts.map(a=>`<option>${esc(a.name)}</option>`).join(''));$('category').innerHTML=cats.map(c=>`<option>${esc(c)}</option>`).join('')}
-function row(e,i){return `<div class="entry"><div class="ico" style="background:${palette[i%palette.length]}">${icons[e.category]||'💳'}</div><div class="desc"><strong>${esc(e.description||e.category||e.type)}</strong><span>${esc(e.date)} · ${esc(e.bank)}${e.type==='transfer'?' → '+esc(e.toBank):''}</span></div><div class="money ${e.type==='income'?'positive':'negative'}">${e.type==='income'?'+':e.type==='transfer'?'↔':'−'}${won(e.amount)}</div><button class="month" data-del="${e.id}">×</button></div>`}
-function render(){let E=ex(),I=inc(),N=I-E;$('totalBalance').textContent=won(balance());$('heroIncome').textContent=won(I);$('heroExpense').textContent=won(E);$('heroNet').textContent=won(N);$('incomeStat').textContent=won(I);$('expenseStat').textContent=won(E);
-let spend={};S.entries.filter(e=>e.type==='expense'&&inMonth(e)).forEach(e=>spend[e.category]=(spend[e.category]||0)+e.amount);
-$('categoryPreview').innerHTML=Object.entries(spend).sort((a,b)=>b[1]-a[1]).map(([c,v],i)=>`<div style="margin-bottom:15px"><div style="display:flex;justify-content:space-between;font-size:12px"><span>${icons[c]||'•'} ${esc(c)}</span><b>${won(v)}</b></div><div class="bar"><i style="width:${Math.min(100,v/(E||1)*100)}%;background:${['#8177e9','#ed9aab','#67c9a5','#f0bd67','#6da9e9'][i%5]}"></i></div></div>`).join('')||'<div class="empty">Your category spending will appear here.</div>';
-let recent=S.entries.filter(inMonth).slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);$('recentPreview').innerHTML=recent.map(row).join('')||'<div class="empty">No transactions yet. Add your first entry.</div>';
-$('accountPreview').innerHTML=S.accounts.slice(0,4).map(a=>`<div class="account"><span>▣ ${esc(a.name)}</span><b>${won(accountBalance(a))}</b></div>`).join('');
-$('transactionList').innerHTML=S.entries.filter(inMonth).filter(e=>filter==='all'||e.type===filter).filter(e=>(e.description+' '+e.category+' '+e.bank).toLowerCase().includes(($('search').value||'').toLowerCase())).slice().sort((a,b)=>b.date.localeCompare(a.date)).map(row).join('')||'<div class="empty">No matching transactions.</div>';
-$('accountTotal').textContent=won(balance());$('accountList').innerHTML=S.accounts.map(a=>`<div class="account"><div><b>${esc(a.name)}</b><div class="muted small">Opening ${won(a.opening)}</div></div><b>${won(accountBalance(a))}</b></div>`).join('');
-$('budgetTotal').textContent=won(S.bud.total);$('budgetCaption').textContent=`${won(Math.max(0,S.bud.total-E))} remaining from your monthly limit`;
-$('budgetList').innerHTML=cats.filter(c=>S.bud.cats[c]).map(c=>{let v=spend[c]||0,l=S.bud.cats[c];return `<div style="margin-bottom:17px"><div style="display:flex;justify-content:space-between;font-size:12px"><b>${icons[c]||'•'} ${esc(c)}</b><span>${won(v)} / ${won(l)}</span></div><div class="bar"><i style="width:${Math.min(100,v/(l||1)*100)}%;background:${v>l?'#e36b75':'#7770df'}"></i></div></div>`}).join('')||'<div class="empty">Set category limits to track your spending.</div>';
-$('savedTotal').textContent=won(S.goals.reduce((s,g)=>s+g.saved,0));$('goalList').innerHTML=S.goals.map((g,i)=>`<div style="padding:10px 0;border-bottom:1px solid #f0f1f6"><div style="display:flex;justify-content:space-between"><b>${esc(g.name)}</b><span class="small">${won(g.saved)} / ${won(g.target)}</span></div><div class="bar"><i style="width:${Math.min(100,g.saved/(g.target||1)*100)}%;background:#6bc5a2"></i></div><button class="month" data-goal="${i}">＋ Add saved amount</button></div>`).join('')||'<div class="empty">No savings goals yet.</div>';
-$('avgExpense').textContent=won(E/Math.max(1,new Set(S.entries.filter(e=>e.type==='expense'&&inMonth(e)).map(e=>e.date)).size));$('countEntries').textContent=S.entries.filter(inMonth).length;
-$('reportBreakdown').innerHTML=`<div class="account"><span>Income</span><b class="positive">${won(I)}</b></div><div class="account"><span>Expenses</span><b class="negative">${won(E)}</b></div><div class="account"><span>Net cash flow</span><b>${won(N)}</b></div><div class="account"><span>Transfers</span><b>${won(S.entries.filter(e=>e.type==='transfer'&&inMonth(e)).reduce((s,e)=>s+e.amount,0))}</b></div>`;save()}
-function page(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));document.querySelectorAll('#bottomNav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));window.scrollTo({top:0,behavior:'smooth'});render()}
-document.querySelectorAll('#bottomNav button').forEach(b=>b.onclick=()=>page(b.dataset.page));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>page(b.dataset.go));
-const modal=(id,on=true)=>$(id).classList.toggle('show',on);document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>modal(b.dataset.close,false));
-function setType(t){type=t;document.querySelectorAll('#typeSeg button').forEach(b=>b.classList.toggle('active',b.dataset.type===t));$('transferFields').classList.toggle('hide',t!=='transfer');$('category').disabled=t==='transfer';$('category').value=t==='income'?'Income':t==='transfer'?'Transfer':'Foods & Drinks'}
-function openEntry(){$('entryForm').reset();$('date').value=new Date().toISOString().slice(0,10);fill();setType('expense');modal('entryModal')}
-$('addTop').onclick=$('addTransaction').onclick=openEntry;document.querySelectorAll('#typeSeg button').forEach(b=>b.onclick=()=>setType(b.dataset.type));
-$('entryForm').onsubmit=e=>{e.preventDefault();let amount=Number($('amount').value),bank=$('bank').value,toBank=$('toBank').value;if(!amount||amount<1)return;if(type==='transfer'&&bank===toBank){alert('Choose two different accounts.');return}S.entries.unshift({id:Date.now(),type,amount,category:type==='transfer'?'Transfer':$('category').value,bank,toBank,date:$('date').value,description:$('description').value.trim()});modal('entryModal',false);render()};
-$('month').value=new Date().toISOString().slice(0,7);$('month').onchange=render;$('search').oninput=render;
-document.querySelectorAll('#filterSeg button').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('#filterSeg button').forEach(x=>x.classList.toggle('active',x===b));render()});
-document.addEventListener('click',e=>{let d=e.target.closest('[data-del]');if(d&&confirm('Delete this transaction?')){S.entries=S.entries.filter(x=>String(x.id)!==d.dataset.del);render()}let g=e.target.closest('[data-goal]');if(g){let i=+g.dataset.goal,v=Number(prompt('How much did you save? (₩)'));if(v>0){S.goals[i].saved+=v;render()}}});
-$('editBudget').onclick=()=>{$('budgetInput').value=S.bud.total||'';$('budgetInputs').innerHTML=cats.filter(c=>!['Income','Transfer'].includes(c)).map(c=>`<label>${esc(c)} limit (₩)</label><input class="field catbudget" data-cat="${esc(c)}" type="number" min="0" value="${S.bud.cats[c]||''}" placeholder="No limit">`).join('');modal('budgetModal')};
-$('saveBudget').onclick=()=>{S.bud.total=Number($('budgetInput').value)||0;document.querySelectorAll('.catbudget').forEach(i=>{let v=+i.value;if(v>0)S.bud.cats[i.dataset.cat]=v;else delete S.bud.cats[i.dataset.cat]});modal('budgetModal',false);render()};
-$('addAccount').onclick=()=>modal('accountModal');$('saveAccount').onclick=()=>{let n=$('newAccountName').value.trim();if(!n)return;if(S.accounts.some(a=>a.name.toLowerCase()===n.toLowerCase()))return alert('That account already exists.');S.accounts.push({name:n,opening:+$('newAccountBalance').value||0});fill();modal('accountModal',false);render()};
-$('addGoal').onclick=()=>modal('goalModal');$('saveGoal').onclick=()=>{let n=$('goalName').value.trim(),t=+$('goalTarget').value;if(!n||t<=0)return;S.goals.push({name:n,target:t,saved:+$('goalSaved').value||0});modal('goalModal',false);render()};
-function download(name,data,mime){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type:mime}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)}
-$('exportData').onclick=()=>download('ledger-backup.json',JSON.stringify(S,null,2),'application/json');
-$('exportCsv').onclick=()=>{let rows=[['Date','Type','Amount','Category','Account','To account','Description'],...S.entries.map(e=>[e.date,e.type,e.amount,e.category,e.bank,e.toBank||'',e.description||''])];download('ledger-transactions.csv',rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')};
-$('importData').onchange=async e=>{try{let o=JSON.parse(await e.target.files[0].text());if(!Array.isArray(o.entries)||!Array.isArray(o.accounts))throw 0;if(confirm('Replace current ledger with this backup?')){S=o;fill();render()}}catch(_){alert('That backup file could not be imported.')}e.target.value=''};
-$('clearData').onclick=()=>{if(confirm('Clear all ledger data? Export a backup first if needed.')){S={entries:[],accounts:['Toss','Shinhan','Kookmin','Kakaopay','Payco','Jeonbuk','Cash'].map(name=>({name,opening:0})),bud:{total:0,cats:{}},goals:[]};fill();render();page('home')}};
-fill();render();
+const num=v=>{const n=parseFloat(String(v??'').replace(/[^0-9.\-]/g,''));return isFinite(n)?n:0};
+const won=n=>(n<0?'−':'')+'₩'+Math.abs(Math.round(n)).toLocaleString('en-US');
+const p2=n=>String(n).padStart(2,'0');
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const nowT=()=>{const d=new Date();return p2(d.getHours())+':'+p2(d.getMinutes())};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const isDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(v);
+const isTime=v=>/^\d{2}:\d{2}$/.test(v);
+let toastT;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3200)}
+
+/* ---------- storage and migration ---------- */
+const defCat=(name,i)=>({name,icon:ICON[name]||ICONS[i%ICONS.length],color:PALETTE[i%PALETTE.length]});
+function blank(){return{v:2,accounts:BANKS.map(name=>({name,opening:0})),entries:[],goals:[],bud:{total:0,cats:{}},cats:{expense:DEF_EXP.map(defCat),income:DEF_INC.map(defCat)}}}
+function clean(o){
+  const s=blank();s.accounts=[];const names=new Set();
+  const ensure=name=>{name=String(name??'').trim().slice(0,40);if(!name)return null;if(!names.has(name)){names.add(name);s.accounts.push({name,opening:0})}return name};
+  if(o&&Array.isArray(o.accounts))o.accounts.forEach(a=>{if(!a||typeof a!=='object')return;const n=ensure(a.name);if(n)s.accounts.find(x=>x.name===n).opening=num(a.opening)});
+  if(!s.accounts.length)BANKS.forEach(ensure);
+  // categories: keep the user's own list, or start from the defaults
+  s.cats={expense:[],income:[]};
+  ['expense','income'].forEach(k=>{
+    const src=o&&o.cats&&Array.isArray(o.cats[k])?o.cats[k]:(k==='expense'?DEF_EXP:DEF_INC);
+    src.forEach((c,i)=>{
+      const name=String(typeof c==='string'?c:(c&&c.name)||'').trim().slice(0,40);
+      if(!name||s.cats[k].some(x=>x.name.toLowerCase()===name.toLowerCase()))return;
+      const d=defCat(name,i);
+      s.cats[k].push({name,icon:(c&&typeof c.icon==='string'&&c.icon.trim())?c.icon.trim().slice(0,4):d.icon,color:(c&&/^#[0-9a-f]{6}$/i.test(c.color||''))?c.color:d.color});
+    });
+  });
+  if(o&&Array.isArray(o.entries))o.entries.forEach(e=>{
+    if(!e||typeof e!=='object')return;
+    const type=['expense','income','transfer','deposit','withdraw','assign'].includes(e.type)?e.type:null;
+    const amount=Math.abs(num(e.amount));
+    if(!type||(!(amount>0)&&type!=='assign'))return;
+    const r={id:String(e.id??uid()),type,amount,date:isDate(e.date)?e.date:todayStr(),time:isTime(e.time)?e.time:'',category:String(e.category||'').slice(0,40),bank:ensure(e.bank)||ensure(UN),toBank:null,goal:e.goal?String(e.goal):null,from:null,description:String(e.description||'').slice(0,200),notes:String(e.notes||'').slice(0,500)};
+    if(type==='transfer'){r.toBank=ensure(e.toBank)||ensure(UN);if(r.toBank===r.bank)return}
+    if(type==='withdraw'){r.from=ensure(e.from)||r.bank}
+    if(type==='assign'){r.toBank=ensure(e.toBank)||ensure(UN)}
+    if(type==='deposit'||type==='withdraw'||type==='assign'){if(!r.goal)return}
+    s.entries.push(r);
+  });
+  // any category already used by a transaction must exist, so nothing is orphaned
+  s.entries.forEach(e=>{
+    const k=e.type==='income'?'income':e.type==='expense'?'expense':null;
+    if(k&&e.category&&!s.cats[k].some(c=>c.name===e.category))s.cats[k].push(defCat(e.category,s.cats[k].length));
+  });
+  if(o&&Array.isArray(o.goals))o.goals.forEach(g=>{
+    if(!g||typeof g!=='object'||!g.name)return;
+    const id=String(g.id??uid());
+    // accepts both the original shape (bank, saved) and this version's shape (bank0, base)
+    const bank0=ensure(g.bank0||g.bank)||ensure(UN);
+    const base=g.base!==undefined?g.base:g.saved;
+    s.goals.push({id,name:String(g.name).slice(0,60),target:Math.max(0,num(g.target)),bank0,base:Math.max(0,num(base))});
+  });
+  if(o&&o.bud&&typeof o.bud==='object'){s.bud.total=Math.max(0,num(o.bud.total));if(o.bud.cats&&typeof o.bud.cats==='object')Object.keys(o.bud.cats).forEach(c=>{const v=num(o.bud.cats[c]);if(v>0)s.bud.cats[c]=v})}
+  return s;
+}
+function load(){
+  let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
+  try{if(raw&&!localStorage.getItem(KEY+'-before-v2'))localStorage.setItem(KEY+'-before-v2',raw)}catch(e){}
+  try{return clean(raw?JSON.parse(raw):null)}catch(e){toast('Saved data could not be read; starting empty. Your old copy is kept.');return blank()}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Browser storage is full or unavailable. Export a backup.')}}
+let S=load();
+
+/* ---------- derived figures (balances come only from history) ---------- */
+const byTime=(a,b)=>a.date.localeCompare(b.date)||a.time.localeCompare(b.time);
+const ordered=()=>S.entries.slice().sort(byTime);
+const accByName=n=>S.accounts.find(a=>a.name===n);
+const goalById=id=>S.goals.find(g=>g.id===id);
+function goalBank(g){let b=g.bank0;ordered().forEach(e=>{if(e.type==='assign'&&e.goal===g.id)b=e.toBank});return b}
+function goalSaved(g){let v=g.base;S.entries.forEach(e=>{if(e.goal!==g.id)return;if(e.type==='deposit')v+=e.amount;else if(e.type==='withdraw')v-=e.amount});return v}
+function physical(name){
+  let v=accByName(name)?accByName(name).opening:0;
+  S.entries.forEach(e=>{
+    if(e.type==='income'&&e.bank===name)v+=e.amount;
+    else if(e.type==='expense'&&e.bank===name)v-=e.amount;
+    else if(e.type==='transfer'){if(e.bank===name)v-=e.amount;if(e.toBank===name)v+=e.amount}
+    else if(e.type==='withdraw'){if(e.from===name)v-=e.amount;if(e.bank===name)v+=e.amount}
+  });
+  return v;
+}
+function held(name){return S.goals.filter(g=>goalBank(g)===name).reduce((s,g)=>s+goalSaved(g),0)}
+const spendable=name=>physical(name)-held(name);
+const totalSpendable=()=>S.accounts.reduce((s,a)=>s+spendable(a.name),0);
+const totalSaved=()=>S.goals.reduce((s,g)=>s+goalSaved(g),0);
+const bankInUse=name=>S.entries.some(e=>e.bank===name||e.toBank===name||e.from===name)||S.goals.some(g=>g.bank0===name||goalBank(g)===name);
+// savings may not exceed the money physically in a named bank (Unassigned is exempt until moved)
+function overheldBanks(entries){
+  const saved=S.entries;S.entries=entries;
+  const out=new Set();
+  S.accounts.forEach(a=>{if(a.name===UN)return;const h=held(a.name);if(h>0&&h>physical(a.name)+0.5)out.add(a.name)});
+  S.entries=saved;return out;
+}
+// returns an error message if the candidate state would break a rule, otherwise null
+function check(entries,goals){
+  const savedGoals=S.goals;const savedEntries=S.entries;
+  const before=overheldBanks(savedEntries);
+  S.entries=entries;
+  let err=null;
+  if(S.goals.some(g=>goalSaved(g)<-0.5))err='This would take a savings goal below zero.';
+  else{const after=overheldBanks(entries);for(const b of after){if(!before.has(b)){err=`This would leave ${b} with less money than the savings held under it.`;break}}}
+  S.entries=savedEntries;S.goals=savedGoals;
+  return err;
+}
+
+/* ---------- rendering ---------- */
+function setPage(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='p-'+p));
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
+  window.scrollTo({top:0});render();
+}
+function row(e){
+  const sign=e.type==='income'?'+':e.type==='transfer'||e.type==='assign'?'':'−';
+  const cls=e.type==='income'?'pos':e.type==='expense'||e.type==='withdraw'?'neg':'';
+  const g=e.goal?goalById(e.goal):null;
+  let where=e.bank||'';
+  if(e.type==='transfer')where=e.bank+' → '+e.toBank;
+  if(e.type==='deposit'&&g)where=g.name;
+  if(e.type==='withdraw'&&g)where=g.name+' → '+e.bank;
+  const title=e.description||(e.type==='transfer'?'Transfer':(g?TYPE_LABEL[e.type]+': '+g.name:(e.category||TYPE_LABEL[e.type])));
+  const ic=catIcon(e.category)||ICON[e.type]||'💳';
+  return `<div class="entry" data-tx="${esc(e.id)}" role="button" tabindex="0"><div class="ico">${ic}</div><div class="desc"><strong>${esc(title)}</strong><span>${esc(e.date)}${e.time?' '+esc(e.time):''} · ${esc(TYPE_LABEL[e.type])} · ${esc(where)}</span></div><div class="money ${cls}">${sign}${won(e.amount)}</div></div>`;
+}
+function renderHome(){
+  const now=todayStr().slice(0,7);
+  let inn=0,out=0;S.entries.forEach(e=>{if(e.date.slice(0,7)!==now)return;if(e.type==='income')inn+=e.amount;if(e.type==='expense')out+=e.amount});
+  $('hTotal').textContent=won(totalSpendable());$('hSaved').textContent=won(totalSaved());$('hIn').textContent=won(inn);$('hOut').textContent=won(out);
+  $('hAccounts').innerHTML=S.accounts.map(a=>`<div class="acc"><div><b>▣ ${esc(a.name)}</b>${a.name===UN?'<div class="neg small">Savings not yet assigned to a bank</div>':''}</div><b class="${spendable(a.name)<0?'neg':''}">${won(spendable(a.name))}</b></div>`).join('');
+  const rec=ordered().reverse().slice(0,5);
+  $('hRecent').innerHTML=rec.map(row).join('')||'<div class="empty">No transactions yet. Tap ＋ to add one.</div>';
+}
+function filtered(){
+  const q=$('q').value.trim().toLowerCase(),from=$('fFrom').value,to=$('fTo').value,type=$('fType').value,sort=$('fSort').value;
+  let list=S.entries.filter(e=>{
+    if(type&&e.type!==type)return false;
+    if(from&&e.date<from)return false;
+    if(to&&e.date>to)return false;
+    if(q){const gn=e.goal&&goalById(e.goal)?goalById(e.goal).name:'';const hay=[e.description,e.category,e.bank,e.toBank,e.from,gn,e.notes,e.date,e.time,TYPE_LABEL[e.type],String(e.amount),e.amount.toLocaleString('en-US')].join(' ').toLowerCase();if(!hay.includes(q))return false}
+    return true;
+  });
+  const cmp={new:(a,b)=>byTime(b,a),old:(a,b)=>byTime(a,b),high:(a,b)=>b.amount-a.amount||byTime(b,a),low:(a,b)=>a.amount-b.amount||byTime(b,a)}[sort];
+  return list.sort(cmp);
+}
+function renderActivity(){
+  const list=filtered();
+  $('fCount').textContent=list.length+' transaction'+(list.length===1?'':'s');
+  $('list').innerHTML=list.map(row).join('')||'<div class="empty">Nothing matches these filters.</div>';
+}
+function renderBudget(){
+  const now=todayStr().slice(0,7);
+  const spend={};let total=0;
+  S.entries.forEach(e=>{if(e.type==='expense'&&e.date.slice(0,7)===now){spend[e.category]=(spend[e.category]||0)+e.amount;total+=e.amount}});
+  const bt=S.bud.total;
+  $('bTotal').textContent=won(bt);
+  $('bCap').textContent=bt?`${won(total)} spent · ${won(Math.max(0,bt-total))} left this month`:'Set a monthly total to track progress';
+  const names=[...new Set([...catOptions('expense'),...Object.keys(S.bud.cats),...Object.keys(spend)])];
+  $('bList').innerHTML=names.filter(c=>S.bud.cats[c]||spend[c]).map(c=>{
+    const v=spend[c]||0,l=S.bud.cats[c]||0,p=l?v/l:0;
+    const cls=p>=1?'over':p>=0.8?'warn':'';
+    return `<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px"><span>${esc(catIcon(c)||'•')} ${esc(c)}</span><b>${won(v)}${l?' / '+won(l):''}</b></div>${l?`<div class="bar"><i class="${cls}" style="width:${Math.min(100,p*100)}%"></i></div>`:''}</div>`;
+  }).join('')||'<div class="empty">No spending this month. Set category limits to track them.</div>';
+}
+function renderAccounts(){
+  $('aList').innerHTML=S.accounts.map(a=>`<div class="acc"><div><b>▣ ${esc(a.name)}</b><div class="muted small">Opening ${won(a.opening)} · Savings held ${won(held(a.name))}</div></div><div style="text-align:right"><b class="${spendable(a.name)<0?'neg':''}">${won(spendable(a.name))}</b><div><button class="ghost" data-acc="${esc(a.name)}" style="padding:4px 0">Edit</button></div></div></div>`).join('')
+    +(S.accounts.some(a=>a.name===UN)?'<div class="note">Unassigned holds savings from before this upgrade. Open each goal on the Savings page and move it to its bank.</div>':'');
+}
+function renderSavings(){
+  $('gTotal').textContent=won(totalSaved());
+  $('gList').innerHTML=S.goals.map(g=>{
+    const s=goalSaved(g),p=g.target?Math.min(100,Math.max(0,s/g.target*100)):0;
+    return `<div style="padding:12px 0;border-bottom:1px solid #f0f1f6"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(g.name)}</b><span class="small">${won(s)}${g.target?' / '+won(g.target):''}</span></div><div class="bar"><i style="width:${p}%;background:#6bc5a2"></i></div><div class="small muted" style="margin:6px 0">Held under ${esc(goalBank(g))}${g.target?' · '+won(Math.max(0,g.target-s))+' to go ('+Math.round(p)+'%)':''}</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="ghost" data-gdep="${esc(g.id)}">＋ Deposit</button><button class="ghost" data-gwd="${esc(g.id)}">Withdraw</button><button class="ghost" data-gmove="${esc(g.id)}">Move bank</button><button class="ghost" data-gedit="${esc(g.id)}">Edit</button></div></div>`;
+  }).join('')||'<div class="empty">No savings goals yet. Create one, choose the bank that holds it, then deposit.</div>';
+}
+function renderReports(){
+  const byMonth={};
+  S.entries.forEach(e=>{const m=e.date.slice(0,7);byMonth[m]=byMonth[m]||{inn:0,out:0,dep:0,wd:0};const x=byMonth[m];if(e.type==='income')x.inn+=e.amount;if(e.type==='expense')x.out+=e.amount;if(e.type==='deposit')x.dep+=e.amount;if(e.type==='withdraw')x.wd+=e.amount});
+  const months=Object.keys(byMonth).sort().reverse();
+  $('rSummary').innerHTML=`<div class="acc"><span>Spendable balance</span><b>${won(totalSpendable())}</b></div><div class="acc"><span>Saved in goals</span><b>${won(totalSaved())}</b></div><div class="acc"><span>Physical money in banks</span><b>${won(totalSpendable()+totalSaved())}</b></div>`
+   +(months.length?'<div class="sec" style="margin:14px 0 6px">By month</div>'+months.map(m=>{const x=byMonth[m];return `<div class="acc"><div><b>${esc(m)}</b><div class="small muted">In ${won(x.inn)} · Out ${won(x.out)} · To savings ${won(x.dep)} · From savings ${won(x.wd)}</div></div><b>${won(x.inn-x.out)}</b></div>`}).join(''):'');
+}
+function render(){
+  const p=document.querySelector('.page.active').id;
+  if(p==='p-home')renderHome();
+  if(p==='p-activity')renderActivity();
+  if(p==='p-budget')renderBudget();
+  if(p==='p-accounts')renderAccounts();
+  if(p==='p-savings')renderSavings();
+  if(p==='p-reports')renderReports();
+  save();
+}
+
+/* ---------- navigation and modals ---------- */
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>setPage(b.dataset.page));
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>setPage(b.dataset.go));
+document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c)$(c.dataset.close).classList.remove('show')});
+function openModal(id){$(id).classList.add('show')}
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show')}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal.show').forEach(m=>m.classList.remove('show'))});
+function fillSelect(sel,names,value){sel.innerHTML=names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');if(value!=null)sel.value=value}
+const accNames=()=>S.accounts.map(a=>a.name);
+const catObj=name=>[...S.cats.expense,...S.cats.income].find(c=>c.name===name);
+const catIcon=name=>(catObj(name)||{}).icon||ICON[name]||'';
+const catOptions=k=>S.cats[k].map(c=>c.name);
+
+/* ---------- transaction form ---------- */
+let txMode='expense',txEdit=null;
+function setTxMode(m){
+  txMode=m;
+  document.querySelectorAll('#txType button').forEach(b=>b.classList.toggle('active',b.dataset.t===m));
+  $('fCat').classList.toggle('hide',!(m==='expense'||m==='income'));
+  $('fAcc').classList.toggle('hide',!(m==='expense'||m==='income'));
+  $('fFromAcc').classList.toggle('hide',m!=='transfer');
+  $('fToAcc').classList.toggle('hide',!(m==='transfer'||m==='withdraw'));
+  $('fGoal').classList.toggle('hide',!(m==='deposit'||m==='withdraw'));
+  $('txAcc').previousElementSibling.textContent=m==='income'?'Received into':'Paid from';
+  if(m==='expense'||m==='income'){const prev=$('txCat').value,names=catOptions(m);fillSelect($('txCat'),names);if(names.includes(prev))$('txCat').value=prev}
+  if(m==='deposit'||m==='withdraw')fillGoalSelect();
+  updateGoalHint();
+}
+function fillGoalSelect(){
+  $('txGoal').innerHTML=S.goals.map(g=>`<option value="${esc(g.id)}">${esc(g.name)} (${esc(goalBank(g))})</option>`).join('');
+}
+function updateGoalHint(){
+  const g=goalById($('txGoal').value);
+  if(!g){$('goalHint').textContent=S.goals.length?'':'Create a savings goal first.';return}
+  $('goalHint').textContent=txMode==='deposit'?`Deposits come from ${goalBank(g)}. Available there: ${won(spendable(goalBank(g)))}`:`Available in goal: ${won(goalSaved(g))}`;
+}
+function openTx(entry){
+  txEdit=entry?entry.id:null;
+  const e=entry||{};
+  $('txTitle').textContent=entry?'Edit transaction':'Add transaction';
+  $('txDelete').classList.toggle('hide',!entry);
+  $('txErr').textContent='';
+  const type=entry?entry.type:'expense';
+  if(!entry){
+    fillSelect($('txCat'),catOptions('expense'));fillSelect($('txAcc'),accNames());fillSelect($('txFrom'),accNames());fillSelect($('txTo'),accNames());
+    $('txTo').value=accNames()[1]||accNames()[0];
+  }else{
+    fillSelect($('txAcc'),accNames(),e.bank);fillSelect($('txFrom'),accNames(),e.bank);fillSelect($('txTo'),accNames(),e.toBank||e.bank);
+  }
+  $('txAmt').value=entry?e.amount.toLocaleString('en-US'):'';
+  $('txDate').value=entry?e.date:todayStr();
+  $('txTime').value=entry?e.time||'':nowT();
+  $('txDesc').value=entry?e.description:'';
+  $('txNotes').value=entry?e.notes:'';
+  if(type==='transfer'){$('txFrom').value=e.bank;$('txTo').value=e.toBank}
+  if(type==='withdraw'){$('txTo').value=e.bank}
+  fillGoalSelect();
+  if(entry&&e.goal)$('txGoal').value=e.goal;
+  setTxMode(type);
+  if(entry&&(type==='withdraw'||type==='deposit'))$('txGoal').value=e.goal;
+  if(entry&&(type==='expense'||type==='income')&&e.category){
+    if(![...$('txCat').options].some(o=>o.value===e.category)){const o=document.createElement('option');o.value=o.textContent=e.category;$('txCat').appendChild(o)}
+    $('txCat').value=e.category;
+  }
+  openModal('mTx');
+}
+document.querySelectorAll('#txType button').forEach(b=>b.onclick=()=>{if(txEdit&&txMode!==b.dataset.t){toast('To change the type, delete this and add a new one.');return}setTxMode(b.dataset.t)});
+$('txGoal').onchange=updateGoalHint;
+$('fab').onclick=()=>{if(!S.accounts.length){toast('Add an account first.');setPage('accounts');return}openTx(null)};
+$('txSave').onclick=()=>{
+  const err=(m)=>{$('txErr').textContent=m};
+  const amount=Math.abs(num($('txAmt').value));
+  const date=$('txDate').value,time=$('txTime').value;
+  if(!(amount>0)){err('Enter an amount greater than zero.');return}
+  if(!isDate(date)){err('Choose a date.');return}
+  if(time&&!isTime(time)){err('Time must be HH:MM.');return}
+  const base={id:txEdit||uid(),type:txMode,amount,date,time:time||'',category:'',bank:null,toBank:null,goal:null,from:null,description:$('txDesc').value.trim().slice(0,200),notes:$('txNotes').value.trim().slice(0,500)};
+  if(txMode==='expense'||txMode==='income'){base.bank=$('txAcc').value;base.category=$('txCat').value}
+  if(txMode==='transfer'){base.bank=$('txFrom').value;base.toBank=$('txTo').value;base.category='Transfer';if(base.bank===base.toBank){err('Choose two different accounts.');return}}
+  if(txMode==='deposit'||txMode==='withdraw'){
+    const g=goalById($('txGoal').value);
+    if(!g){err('Choose a savings goal (create one on the Savings page).');return}
+    base.goal=g.id;base.category='Savings';
+    if(txMode==='deposit'){base.bank=goalBank(g);base.from=null}
+    else{base.from=goalBank(g);base.bank=$('txTo').value;if(!base.bank){err('Choose an account to receive the money.');return}}
+  }
+  if(!accByName(base.bank)&&base.bank){err('Unknown account.');return}
+  const candidate=txEdit?S.entries.map(e=>e.id===txEdit?base:e):[...S.entries,base];
+  if(txMode==='deposit'&&!txEdit){
+    const g=goalById(base.goal);
+    if(amount>spendable(goalBank(g))+(0)){err(`Not enough spendable money in ${goalBank(g)}. Available: ${won(spendable(goalBank(g)))}.`);return}
+  }
+  if(txMode==='withdraw'){
+    const g=goalById(base.goal);
+    const have=goalSaved(g)+(txEdit&&S.entries.find(e=>e.id===txEdit&&e.goal===g.id)?(S.entries.find(e=>e.id===txEdit).type==='withdraw'?S.entries.find(e=>e.id===txEdit).amount:-S.entries.find(e=>e.id===txEdit).amount):0);
+    if(amount>have){err(`Only ${won(have)} is saved in this goal.`);return}
+  }
+  const bad=check(candidate);
+  if(bad){err(bad);return}
+  S.entries=candidate;
+  $('mTx').classList.remove('show');
+  render();toast(txEdit?'Transaction updated.':'Transaction saved.');
+  txEdit=null;
+};
+$('txDelete').onclick=()=>{
+  if(!txEdit)return;
+  if(!confirm('Delete this transaction? Balances will be recalculated.'))return;
+  const candidate=S.entries.filter(e=>e.id!==txEdit);
+  const bad=check(candidate);
+  if(bad){$('txErr').textContent=bad;return}
+  S.entries=candidate;txEdit=null;$('mTx').classList.remove('show');render();toast('Transaction deleted.');
+};
+/* open transaction when a row is tapped */
+document.addEventListener('click',e=>{const r=e.target.closest('[data-tx]');if(!r)return;const en=S.entries.find(x=>x.id===r.dataset.tx);if(en)openTx(en)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('[data-tx]')){const en=S.entries.find(x=>x.id===e.target.dataset.tx);if(en)openTx(en)}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.type!=='search')e.target.blur()});
+
+/* ---------- activity filters ---------- */
+['q','fFrom','fTo','fType','fSort'].forEach(id=>$(id).addEventListener('input',renderActivity));
+['fFrom','fTo','fType','fSort'].forEach(id=>$(id).addEventListener('change',renderActivity));
+
+/* ---------- accounts ---------- */
+let accEdit=null;
+$('aAdd').onclick=()=>{accEdit=null;$('accTitle').textContent='Add account';$('accName').value='';$('accOpen').value='';$('accErr').textContent='';$('accNote').textContent='';$('accDelete').classList.add('hide');$('accDelBox').classList.add('hide');openModal('mAcc')};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-acc]');if(!b)return;accEdit=b.dataset.acc;const a=accByName(accEdit);$('accTitle').textContent='Edit account';$('accName').value=a.name;$('accOpen').value=a.opening?a.opening.toLocaleString('en-US'):'';$('accErr').textContent='';$('accNote').textContent='Changing the opening balance never alters past transactions.';$('accDelete').classList.remove('hide');$('accDelBox').classList.add('hide');openModal('mAcc')});
+function remapAccount(from,to){
+  S.entries.forEach(e=>{if(e.bank===from)e.bank=to;if(e.toBank===from)e.toBank=to;if(e.from===from)e.from=to});
+  S.goals.forEach(g=>{if(g.bank0===from)g.bank0=to});
+}
+$('accSave').onclick=()=>{
+  const name=$('accName').value.trim().slice(0,40),open=num($('accOpen').value);
+  if(!name){$('accErr').textContent='Enter a name.';return}
+  if(S.accounts.some(a=>a.name.toLowerCase()===name.toLowerCase()&&a.name!==accEdit)){$('accErr').textContent='That account already exists.';return}
+  if(accEdit){
+    const a=accByName(accEdit);
+    if(name!==accEdit){
+      const oldName=accEdit;
+      // rename everywhere
+      S.entries.forEach(e=>{if(e.bank===oldName)e.bank=name;if(e.toBank===oldName)e.toBank=name;if(e.from===oldName)e.from=name});
+      S.goals.forEach(g=>{if(g.bank0===oldName)g.bank0=name});
+      S.entries.filter(e=>e.type==='assign'&&e.toBank===oldName).forEach(e=>e.toBank=name);
+      if(a)a.name=name;
+    }
+    a.opening=open;
+  }else S.accounts.push({name,opening:open});
+  $('mAcc').classList.remove('show');render();toast('Account saved.');
+};
+$('accDelete').onclick=()=>{
+  const a=accByName(accEdit);if(!a)return;
+  const other=S.accounts.filter(x=>x.name!==a.name);
+  if(!other.length){$('accErr').textContent='You need at least one other account to move money into.';return}
+  fillSelect($('accTarget'),other.map(x=>x.name));
+  $('accDelBox').classList.remove('hide');
+};
+$('accDelConfirm').onclick=()=>{
+  const a=accByName(accEdit);if(!a)return;
+  const target=$('accTarget').value;
+  if(!accByName(target)||target===a.name){$('accErr').textContent='Choose a different account.';return}
+  if(!confirm(`Delete ${a.name} and move its money and history to ${target}?`))return;
+  accByName(target).opening+=a.opening;
+  remapAccount(a.name,target);
+  S.accounts=S.accounts.filter(x=>x.name!==a.name);
+  $('accDelBox').classList.add('hide');
+  $('mAcc').classList.remove('show');render();toast('Account deleted; money moved to '+target+'.');
+};
+
+/* ---------- savings goals ---------- */
+let goalEdit=null;
+function openGoal(g){
+  goalEdit=g?g.id:null;
+  $('goalTitle').textContent=g?'Edit savings goal':'New savings goal';
+  $('gName').value=g?g.name:'';$('gTarget').value=g&&g.target?g.target.toLocaleString('en-US'):'';
+  fillSelect($('gBank'),accNames(),g?goalBank(g):undefined);
+  $('gBank').disabled=!!g;
+  $('goalErr').textContent='';$('goalDelete').classList.toggle('hide',!g);
+  openModal('mGoal');
+}
+$('gAdd').onclick=()=>{if(!S.accounts.length){toast('Add an account first.');return}openGoal(null)};
+$('goalSave').onclick=()=>{
+  const name=$('gName').value.trim().slice(0,60),target=Math.max(0,num($('gTarget').value));
+  if(!name){$('goalErr').textContent='Enter a name.';return}
+  if(goalEdit){const g=goalById(goalEdit);g.name=name;g.target=target}
+  else{S.goals.push({id:uid(),name,target,bank0:$('gBank').value,base:0})}
+  $('mGoal').classList.remove('show');render();toast('Goal saved.');
+};
+$('goalDelete').onclick=()=>{
+  const g=goalById(goalEdit);if(!g)return;
+  if(S.entries.some(e=>e.goal===g.id)||goalSaved(g)!==0){$('goalErr').textContent='This goal has history or savings. Withdraw everything first; it cannot be deleted while it has history.';return}
+  if(!confirm(`Delete goal "${g.name}"?`))return;
+  S.goals=S.goals.filter(x=>x.id!==g.id);$('mGoal').classList.remove('show');render();toast('Goal deleted.');
+};
+let moveGoal=null;
+document.addEventListener('click',e=>{
+  const d=e.target.closest('[data-gdep]'),w=e.target.closest('[data-gwd]'),m=e.target.closest('[data-gmove]'),ed=e.target.closest('[data-gedit]');
+  if(d){setPage('activity');openTx(null);$('txType').querySelector('[data-t="deposit"]').click();$('txGoal').value=d.dataset.gdep;updateGoalHint()}
+  if(w){setPage('activity');openTx(null);$('txType').querySelector('[data-t="withdraw"]').click();$('txGoal').value=w.dataset.gwd;updateGoalHint()}
+  if(ed){openGoal(goalById(ed.dataset.gedit))}
+  if(m){
+    moveGoal=m.dataset.gmove;const g=goalById(moveGoal);
+    $('moveInfo').textContent=`${g.name}: ${won(goalSaved(g))} moves from ${goalBank(g)}. Physical money stays where it is; only the savings label moves.`;
+    fillSelect($('moveTo'),accNames().filter(n=>n!==goalBank(g)));$('moveErr').textContent='';openModal('mMove');
+  }
+});
+$('moveSave').onclick=()=>{
+  const g=goalById(moveGoal);if(!g)return;
+  const to=$('moveTo').value;if(!to){$('moveErr').textContent='Choose a bank.';return}
+  const from=goalBank(g),amt=goalSaved(g);
+  S.entries.push({id:uid(),type:'assign',amount:amt,date:todayStr(),time:nowT(),category:'Savings',bank:from,toBank:to,goal:g.id,from:null,description:`Moved ${g.name} to ${to}`,notes:''});
+  $('mMove').classList.remove('show');render();toast('Savings moved.');
+};
+
+/* ---------- budget ---------- */
+$('bEdit').onclick=()=>{
+  $('bIn').value=S.bud.total?S.bud.total.toLocaleString('en-US'):'';
+  $('bInputs').innerHTML=catOptions('expense').map(c=>`<label>${esc(c)} limit (₩)</label><input class="field bl" data-cat="${esc(c)}" type="text" inputmode="numeric" placeholder="No limit" value="${S.bud.cats[c]?S.bud.cats[c].toLocaleString('en-US'):''}">`).join('');
+  openModal('mBud');
+};
+$('bSave').onclick=()=>{
+  S.bud.total=Math.max(0,num($('bIn').value));
+  document.querySelectorAll('.bl').forEach(i=>{const v=num(i.value);if(v>0)S.bud.cats[i.dataset.cat]=v;else delete S.bud.cats[i.dataset.cat]});
+  $('mBud').classList.remove('show');render();toast('Budget saved.');
+};
+
+/* ---------- category manager ---------- */
+let catKind='expense',catEdit=null,pickIcon=ICONS[0],pickColor=PALETTE[0];
+const kindTypes=k=>k==='income'?'income':'expense';
+const catUsed=(k,name)=>S.entries.filter(e=>e.type===kindTypes(k)&&e.category===name).length;
+function refreshTxCats(){
+  if(!$('mTx').classList.contains('show')||!(txMode==='expense'||txMode==='income'))return;
+  const prev=$('txCat').value,names=catOptions(txMode);
+  fillSelect($('txCat'),names);if(names.includes(prev))$('txCat').value=prev;
+}
+function renderPickers(){
+  $('cIcons').innerHTML=ICONS.map(i=>`<button type="button" class="pk${i===pickIcon?' on':''}" data-ic="${esc(i)}" aria-label="Icon ${esc(i)}">${esc(i)}</button>`).join('');
+  $('cColors').innerHTML=PALETTE.map(c=>`<button type="button" class="pk sw${c===pickColor?' on':''}" data-co="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('');
+}
+function resetCatForm(){
+  catEdit=null;pickIcon=ICONS[0];pickColor=PALETTE[0];
+  $('cName').value='';$('cErr').textContent='';$('cFormTitle').textContent='Add category';$('cSave').textContent='Add category';
+  $('cCancel').classList.add('hide');$('cDelBox').classList.add('hide');renderPickers();
+}
+function renderCatList(){
+  document.querySelectorAll('#catKind button').forEach(b=>b.classList.toggle('active',b.dataset.k===catKind));
+  $('catList').innerHTML=S.cats[catKind].map(c=>{const n=catUsed(catKind,c.name);return `<div class="acc"><div style="display:flex;align-items:center;gap:10px;min-width:0"><span class="ico" style="background:${c.color}33">${esc(c.icon)}</span><div style="min-width:0"><b>${esc(c.name)}</b><div class="muted small">${n} transaction${n===1?'':'s'}</div></div></div><div style="white-space:nowrap"><button class="ghost" data-cedit="${esc(c.name)}">Edit</button><button class="ghost" data-cdel="${esc(c.name)}" style="color:#d34d5c">Delete</button></div></div>`}).join('')||'<div class="empty">No categories yet.</div>';
+}
+function openCats(){catKind='expense';resetCatForm();renderCatList();openModal('mCat')}
+$('catManage').onclick=openCats;
+$('txCatEdit').onclick=()=>{catKind=txMode==='income'?'income':'expense';resetCatForm();renderCatList();openModal('mCat')};
+document.querySelectorAll('#catKind button').forEach(b=>b.onclick=()=>{catKind=b.dataset.k;resetCatForm();renderCatList()});
+document.addEventListener('click',e=>{
+  const ic=e.target.closest('[data-ic]'),co=e.target.closest('[data-co]'),ed=e.target.closest('[data-cedit]'),dl=e.target.closest('[data-cdel]');
+  if(ic){pickIcon=ic.dataset.ic;renderPickers()}
+  if(co){pickColor=co.dataset.co;renderPickers()}
+  if(ed){
+    const c=S.cats[catKind].find(x=>x.name===ed.dataset.cedit);if(!c)return;
+    catEdit=c.name;pickIcon=c.icon;pickColor=c.color;$('cName').value=c.name;$('cErr').textContent='';
+    $('cFormTitle').textContent='Edit category';$('cSave').textContent='Save changes';$('cCancel').classList.remove('hide');$('cDelBox').classList.add('hide');renderPickers();
+    $('cName').focus();
+  }
+  if(dl){
+    const name=dl.dataset.cdel,list=S.cats[catKind];
+    $('cErr').textContent='';
+    if(list.length<=1){$('cErr').textContent='You need at least one category of this kind.';return}
+    const n=catUsed(catKind,name);
+    if(n===0){
+      if(!confirm(`Delete the category "${name}"?`))return;
+      S.cats[catKind]=list.filter(c=>c.name!==name);if(catKind==='expense')delete S.bud.cats[name];
+      resetCatForm();render();renderCatList();refreshTxCats();toast('Category deleted.');return;
+    }
+    catEdit=name;
+    $('cDelInfo').textContent=`"${name}" is used by ${n} transaction${n===1?'':'s'}. Choose where they should go. Nothing is deleted.`;
+    fillSelect($('cTarget'),list.filter(c=>c.name!==name).map(c=>c.name));
+    $('cDelBox').classList.remove('hide');
+  }
+});
+$('cCancel').onclick=resetCatForm;
+$('cSave').onclick=()=>{
+  const name=$('cName').value.trim().slice(0,40),list=S.cats[catKind];
+  if(!name){$('cErr').textContent='Enter a name.';return}
+  if(list.some(c=>c.name.toLowerCase()===name.toLowerCase()&&c.name!==catEdit)){$('cErr').textContent='That category already exists.';return}
+  if(catEdit){
+    const c=list.find(x=>x.name===catEdit);if(!c)return;
+    const old=c.name;
+    c.name=name;c.icon=pickIcon;c.color=pickColor;
+    if(old!==name){
+      S.entries.forEach(e=>{if(e.type===kindTypes(catKind)&&e.category===old)e.category=name});
+      if(catKind==='expense'&&S.bud.cats[old]!==undefined){S.bud.cats[name]=S.bud.cats[old];delete S.bud.cats[old]}
+    }
+  }else list.push({name,icon:pickIcon,color:pickColor});
+  resetCatForm();render();renderCatList();refreshTxCats();toast('Category saved.');
+};
+$('cDelConfirm').onclick=()=>{
+  const name=catEdit,target=$('cTarget').value,list=S.cats[catKind];
+  if(!name||!list.some(c=>c.name===target)||target===name){$('cErr').textContent='Choose a different category.';return}
+  if(!confirm(`Move ${catUsed(catKind,name)} transaction(s) to "${target}" and delete "${name}"?`))return;
+  S.entries.forEach(e=>{if(e.type===kindTypes(catKind)&&e.category===name)e.category=target});
+  S.cats[catKind]=list.filter(c=>c.name!==name);
+  if(catKind==='expense'){if(S.bud.cats[name]!==undefined&&S.bud.cats[target]===undefined)S.bud.cats[target]=S.bud.cats[name];delete S.bud.cats[name]}
+  resetCatForm();render();renderCatList();refreshTxCats();toast('Transactions moved; category deleted.');
+};
+
+/* ---------- reports and data ---------- */
+function download(name,text,mime){const u=URL.createObjectURL(new Blob([text],{type:mime}));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+$('exJson').onclick=()=>download('ledger-backup-'+todayStr()+'.json',JSON.stringify(S,null,2),'application/json');
+$('exCsv').onclick=()=>{
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const rows=[['Date','Time','Type','Category','Amount','Account','To account','Goal','Description','Notes']];
+  ordered().forEach(e=>rows.push([e.date,e.time,TYPE_LABEL[e.type],e.category,e.type==='expense'||e.type==='withdraw'?-e.amount:e.amount,e.bank,e.toBank||'',e.goal?(goalById(e.goal)||{}).name||'':'',e.description,e.notes]));
+  download('ledger-transactions-'+todayStr()+'.csv','\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv');
+};
+$('imp').onchange=async ev=>{
+  const f=ev.target.files[0];ev.target.value='';if(!f)return;
+  try{
+    const o=JSON.parse(await f.text());
+    if(!o||!Array.isArray(o.entries)||!Array.isArray(o.accounts))throw new Error('format');
+    if(!confirm('Replace all current data with this backup? Export a backup first if unsure.'))return;
+    S=clean(o);render();toast('Backup restored.');
+  }catch(e){toast('That file is not a valid Ledger backup.')}
+};
+$('clearAll').onclick=()=>{
+  if(!confirm('Erase all Ledger data in this browser? This cannot be undone unless you have a backup.'))return;
+  S=blank();render();setPage('home');toast('All data cleared.');
+};
+
+render();
 })();
-</script></body></html>
+</script>
+</body>
+</html>
