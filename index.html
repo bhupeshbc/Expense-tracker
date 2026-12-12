@@ -105,7 +105,7 @@ svg.chart text{fill:var(--sub);font-size:10px;font-family:inherit}
 </style>
 </head>
 <body>
-<header class="top wrap"><div><div class="eyebrow">PERSONAL FINANCE</div><div class="brand">Merlin<span style="color:#7069dc">.</span></div></div><span style="display:flex;gap:8px"><button class="action soft" id="themeBtn" aria-label="Switch between light and dark mode" style="width:44px;padding:0;font-size:19px">☾</button><button class="action soft" id="gearBtn" aria-label="Settings" style="width:44px;padding:0;font-size:19px">⚙</button></span></header>
+<header class="top wrap"><div><div class="eyebrow">PERSONAL FINANCE</div><div class="brand">Merlin<span style="color:#7069dc">.</span></div></div><span style="display:flex;gap:8px"><button class="action soft" id="notesBtn" aria-label="Open notes" style="width:44px;padding:0;font-size:19px">▤</button><button class="action soft" id="gearBtn" aria-label="Settings" style="width:44px;padding:0;font-size:19px">⚙</button></span></header>
 <main class="wrap">
 
 <section class="page active" id="p-home">
@@ -167,6 +167,15 @@ svg.chart text{fill:var(--sub);font-size:10px;font-family:inherit}
   <div class="sec" style="margin-top:12px"><span style="font-size:21px">Savings</span><button class="action" id="gAdd">＋ Goal</button></div>
   <div class="hero"><div class="small">TOTAL SAVED</div><div class="amount" id="gTotal">₩0</div><div class="small">Held under your bank accounts</div></div>
   <div class="card" id="gList"></div>
+</section>
+
+<section class="page" id="p-notes">
+  <div class="sec" style="margin-top:12px"><span style="font-size:21px">Notes</span><button class="action" id="noteAdd">＋ New note</button></div>
+  <div class="card" style="padding-bottom:8px">
+    <input id="noteSearch" class="field" style="margin:0 0 8px" placeholder="Search your notes…" aria-label="Search notes">
+    <div class="muted small" id="noteCount"></div>
+  </div>
+  <div id="notesList"></div>
 </section>
 
 <section class="page" id="p-settings">
@@ -375,6 +384,14 @@ svg.chart text{fill:var(--sub);font-size:10px;font-family:inherit}
   <button class="action" id="bSave" style="width:100%">Save</button>
 </div></div>
 
+<div class="modal" id="mNote"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="noteTitle">
+  <button class="close" data-close="mNote" aria-label="Close">×</button>
+  <h3 id="noteTitle">New note</h3>
+  <label for="noteHeading">Title</label><input id="noteHeading" class="field" maxlength="100" placeholder="Give your note a title">
+  <label for="noteBody">Note</label><textarea id="noteBody" class="field" rows="8" maxlength="10000" placeholder="Write something…" style="resize:vertical"></textarea>
+  <div style="display:flex;gap:10px"><button class="action soft" id="noteCancel" style="flex:1">Cancel</button><button class="action" id="noteSave" style="flex:1">Save note</button></div>
+</div></div>
+
 <div class="modal" id="mConfirm" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
   <div class="sheet" style="max-width:440px">
     <h3 id="confirmTitle">Please confirm</h3>
@@ -391,7 +408,10 @@ svg.chart text{fill:var(--sub);font-size:10px;font-family:inherit}
 <script>
 (()=>{
 'use strict';
-const KEY='ledger-browser-v1', UN='Unassigned';
+const KEY='ledger-browser-v1', NOTES_KEY='merlin-notes-v1', UN='Unassigned';
+let notes=[],editingNoteId=null;
+function loadNotes(){try{const x=JSON.parse(localStorage.getItem(NOTES_KEY)||'[]');return Array.isArray(x)?x.filter(n=>n&&typeof n==='object').map(n=>({id:String(n.id||uid()),title:String(n.title||'').slice(0,100),body:String(n.body||'').slice(0,10000),pinned:!!n.pinned,updated:Number(n.updated)||Date.now()})):[]}catch(e){return []}}
+function saveNotes(){try{localStorage.setItem(NOTES_KEY,JSON.stringify(notes))}catch(e){toast('Could not save notes. Check browser storage space.')}}
 const BANKS=['Toss','Shinhan','Kookmin','Kakaopay','Payco','Jeonbuk','Cash'];
 const DEF_EXP=['Foods & Drinks','Transportation','Shopping','Subscriptions','Bills','Rent','Health','Miscellaneous','Shared','Nepal','Emergency','Lent'];
 const DEF_INC=['Income'];
@@ -415,6 +435,7 @@ const p2=n=>String(n).padStart(2,'0');
 const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 const nowT=()=>{const d=new Date();return p2(d.getHours())+':'+p2(d.getMinutes())};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+notes=loadNotes();
 const isDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(v);
 const isTime=v=>/^\d{2}:\d{2}$/.test(v);
 let toastT;
@@ -538,11 +559,10 @@ function applyTheme(){
   document.documentElement.dataset.theme=dark?'dark':'light';
   document.querySelector('meta[name="theme-color"]').content=dark?'#10121c':'#f5f6fb';
   document.querySelectorAll('#themeSeg button').forEach(b=>b.classList.toggle('active',b.dataset.th===t));
-  $('themeBtn').textContent=dark?'☀':'☾';
 }
 function setTheme(t){S.settings.theme=t;applyTheme();save()}
 darkQuery.addEventListener('change',()=>{if(S.settings.theme==='system')applyTheme()});
-$('themeBtn').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+$('notesBtn').onclick=()=>setPage('notes');
 document.querySelectorAll('#themeSeg button').forEach(b=>b.onclick=()=>setTheme(b.dataset.th));
 
 /* ---------- rendering ---------- */
@@ -756,6 +776,7 @@ function render(){
   const p=document.querySelector('.page.active').id;
   document.querySelectorAll('.cs').forEach(x=>x.textContent=curSym());
   if(p==='p-settings')renderSettings();
+  if(p==='p-notes')renderNotes();
   if(p==='p-home')renderHome();
   if(p==='p-activity')renderActivity();
   if(p==='p-budget'){renderBudget();renderRecur()}
@@ -764,6 +785,33 @@ function render(){
   if(p==='p-reports')renderReports();
   save();
 }
+
+/* ---------- notes ---------- */
+function renderNotes(){
+  const q=($('noteSearch').value||'').trim().toLowerCase();
+  const list=notes.filter(n=>(n.title+' '+n.body).toLowerCase().includes(q)).sort((a,b)=>(Number(b.pinned)-Number(a.pinned))||b.updated-a.updated);
+  $('noteCount').textContent=notes.length+' note'+(notes.length===1?'':'s');
+  $('notesList').innerHTML=list.map(n=>`<div class="card" style="padding:14px 16px"><div style="display:flex;align-items:flex-start;gap:10px"><button class="ghost" data-note-edit="${esc(n.id)}" style="padding:0;flex:1;text-align:left;min-width:0"><strong style="display:block;font-size:15px;overflow-wrap:anywhere">${esc(n.title||'Untitled note')}${n.pinned?'　📌':''}</strong><span class="muted small" style="display:block;margin-top:5px">${esc((n.body||'').slice(0,180))}${n.body.length>180?'…':''}</span><span class="muted small" style="display:block;margin-top:8px">${new Date(n.updated).toLocaleString()}</span></button><div style="display:flex;gap:4px"><button class="ghost" data-note-pin="${esc(n.id)}" aria-label="${n.pinned?'Unpin':'Pin'} note">${n.pinned?'📌':'♧'}</button><button class="ghost" data-note-delete="${esc(n.id)}" aria-label="Delete note" style="color:var(--dfg)">✕</button></div></div></div>`).join('')||'<div class="card empty">'+(q?'No matching notes.':'No notes yet. Create your first note.')+'</div>';
+}
+function openNote(id=null){
+  const n=id?notes.find(x=>x.id===id):null;editingNoteId=n?n.id:null;
+  $('noteTitle').textContent=n?'Edit note':'New note';$('noteHeading').value=n?n.title:'';$('noteBody').value=n?n.body:'';openModal('mNote');setTimeout(()=>$('noteHeading').focus(),50);
+}
+$('noteAdd').onclick=()=>openNote();
+$('noteSave').onclick=()=>{
+  const title=$('noteHeading').value.trim().slice(0,100),body=$('noteBody').value.trim().slice(0,10000);
+  if(!title&&!body){toast('Write a title or some note content first.');return}
+  if(editingNoteId){const n=notes.find(x=>x.id===editingNoteId);if(n){n.title=title;n.body=body;n.updated=Date.now()}}
+  else notes.push({id:uid(),title,body,pinned:false,updated:Date.now()});
+  saveNotes();$('mNote').classList.remove('show');renderNotes();toast('Note saved.');
+};
+$('noteCancel').onclick=()=>{$('mNote').classList.remove('show')};
+$('noteSearch').oninput=renderNotes;
+document.addEventListener('click',async e=>{
+  const edit=e.target.closest('[data-note-edit]');if(edit){openNote(edit.dataset.noteEdit);return}
+  const pin=e.target.closest('[data-note-pin]');if(pin){const n=notes.find(x=>x.id===pin.dataset.notePin);if(n){n.pinned=!n.pinned;n.updated=Date.now();saveNotes();renderNotes()}return}
+  const del=e.target.closest('[data-note-delete]');if(del){const n=notes.find(x=>x.id===del.dataset.noteDelete);if(n&&await confirmAction(`Delete “${n.title||'Untitled note'}”?`,'Delete note')){notes=notes.filter(x=>x.id!==n.id);saveNotes();renderNotes();toast('Note deleted.')}}
+});
 
 /* ---------- navigation and modals ---------- */
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>setPage(b.dataset.page));
